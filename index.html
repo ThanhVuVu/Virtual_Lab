@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔬 Physics Simulation Lab</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>🔬</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>🔬 Physics Simulation Lab</h1>
+                <p class="subtitle">Khám phá thế giới vật lý qua mô phỏng tương tác</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Left Panel: Input & Agent -->
+            <div class="left-panel">
+                <!-- Step 1: User Input -->
+                <section class="input-section">
+                    <div class="section-header">
+                        <span class="step-number">1️⃣</span>
+                        <h2>Mô tả thí nghiệm của bạn</h2>
+                    </div>
+                    <p class="section-description">Hãy mô tả thí nghiệm bạn muốn thực hiện</p>
+                    
+                    <div class="input-group">
+                        <textarea 
+                            id="experimentInput" 
+                            class="experiment-input" 
+                            placeholder="Ví dụ: Tôi muốn mô phỏng một con lắc kim loại bị đẩy bởi nam châm..."
+                            rows="4"></textarea>
+                        <button id="analyzeBtn" class="btn btn-primary">Phân tích 🤖</button>
+                    </div>
+                </section>
+
+                <!-- Step 2: Agent Thinking -->
+                <section class="agent-section" id="agentSection" style="display: none;">
+                    <div class="section-header">
+                        <span class="step-number">2️⃣</span>
+                        <h2>Scripting Agent đang suy luận...</h2>
+                    </div>
+                    
+                    <div class="agent-container">
+                        <div class="agent-avatar">
+                            <div class="robot-icon">🤖</div>
+                        </div>
+                        <div class="agent-thinking">
+                            <div class="thinking-text" id="thinkingText">
+                                <span class="thinking-dot">.</span>
+                                <span class="thinking-dot">.</span>
+                                <span class="thinking-dot">.</span>
+                            </div>
+                            <p class="thinking-message" id="thinkingMessage">Đang tìm kiếm thí nghiệm phù hợp...</p>
+                        </div>
+                    </div>
+
+                    <div class="match-result" id="matchResult" style="display: none;">
+                        <div class="match-badge">✨ Tìm thấy thí nghiệm!</div>
+                        <p id="matchedTopic"></p>
+                    </div>
+                </section>
+
+                <!-- Step 3: Prompt Editor -->
+                <section class="prompt-section" id="promptSection" style="display: none;">
+                    <div class="section-header">
+                        <span class="step-number">3️⃣</span>
+                        <h2>Chỉnh sửa prompt</h2>
+                    </div>
+                    <p class="section-description">Bạn có thể chỉnh sửa hoặc để nguyên</p>
+                    
+                    <div class="prompt-editor">
+                        <textarea 
+                            id="promptEditor" 
+                            class="prompt-text"
+                            rows="12"></textarea>
+                    </div>
+
+                    <div class="prompt-actions">
+                        <button id="resetBtn" class="btn btn-secondary">Đặt lại 🔄</button>
+                        <button id="submitBtn" class="btn btn-success">Chạy mô phỏng 🚀</button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Panel: Simulation -->
+            <div class="right-panel">
+                <!-- Simulator Thinking -->
+                <section class="simulator-thinking" id="simulatorThinking" style="display: none;">
+                    <div class="thinking-animation">
+                        <div class="pulse-circle"></div>
+                        <div class="pulse-circle" style="animation-delay: 0.2s;"></div>
+                        <div class="pulse-circle" style="animation-delay: 0.4s;"></div>
+                    </div>
+                    <h3>Simulator Agent suy luận...</h3>
+                    <p id="simulatorMessage">Đang sinh code mô phỏng...</p>
+                </section>
+
+                <!-- Simulation Canvas -->
+                <section class="simulation-section" id="simulationSection" style="display: none;">
+                    <div class="section-header">
+                        <h3>📺 Mô phỏng trực tiếp</h3>
+                    </div>
+                    <div class="canvas-container">
+                        <div id="p5-container"></div>
+                    </div>
+                    <div class="canvas-info">
+                        <p id="simulationInfo"></p>
+                    </div>
+                </section>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">🎬</div>
+                    <h3>Thí nghiệm của bạn sẽ hiển thị tại đây</h3>
+                    <p>Nhập mô tả và bấm "Phân tích" để bắt đầu</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Fullscreen Controls -->
+    <button class="fullscreen-close-btn" id="fullscreenCloseBtn" title="Thoát (ESC)">✕</button>
+    <div class="fullscreen-hint">Nhấn <strong>ESC</strong> để thoát toàn màn hình</div>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script src="sketch-wrapper.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
