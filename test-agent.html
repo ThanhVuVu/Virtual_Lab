@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Scripting Agent</title>
+</head>
+<body>
+    <h1>Testing Scripting Agent</h1>
+    <div id="output"></div>
+
+    <script src="scripting-agent.js"></script>
+    <script>
+        const output = document.getElementById('output');
+        
+        try {
+            console.log('📝 Testing ScriptingAgent class...');
+            
+            // Check if class exists
+            if (typeof ScriptingAgent === 'undefined') {
+                output.innerHTML += '<p style="color: red;">❌ ScriptingAgent class not found!</p>';
+            } else {
+                output.innerHTML += '<p style="color: green;">✅ ScriptingAgent class loaded!</p>';
+                
+                // Try to instantiate
+                const agent = new ScriptingAgent();
+                output.innerHTML += '<p style="color: green;">✅ ScriptingAgent instantiated!</p>';
+                
+                // Try to call generateCode
+                const testPrompt = 'trộn dầu với nước';
+                console.log('Testing generateCode with prompt:', testPrompt);
+                
+                agent.generateCode(testPrompt).then(code => {
+                    if (code && code.length > 0) {
+                        output.innerHTML += '<p style="color: green;">✅ generateCode() returned code! (Length: ' + code.length + ')</p>';
+                        output.innerHTML += '<details><summary>Generated code preview:</summary><pre>' + code.substring(0, 200) + '...</pre></details>';
+                    } else {
+                        output.innerHTML += '<p style="color: red;">❌ generateCode() returned empty or null!</p>';
+                    }
+                }).catch(error => {
+                    output.innerHTML += '<p style="color: red;">❌ Error calling generateCode(): ' + error.message + '</p>';
+                    console.error(error);
+                });
+            }
+        } catch (error) {
+            output.innerHTML += '<p style="color: red;">❌ Error: ' + error.message + '</p>';
+            console.error(error);
+        }
+    </script>
+</body>
+</html>

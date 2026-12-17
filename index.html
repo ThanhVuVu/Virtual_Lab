@@ -7,6 +7,15 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>🔬</text></svg>">
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script>
+        // Triệt tiêu các lỗi từ Chrome Extensions để tránh làm loãng Console
+        window.chrome = window.chrome || {};
+        const originalError = console.error;
+        console.error = function(...args) {
+            if (args[0] && typeof args[0] === 'string' && (args[0].includes('runtime.lastError') || args[0].includes('extension'))) return;
+            originalError.apply(console, args);
+        };
+    </script>
 </head>
 <body>
     <div class="app-container">
@@ -15,6 +24,7 @@
             <div class="header-content">
                 <h1>🔬 Physics Simulation Lab</h1>
                 <p class="subtitle">Khám phá thế giới vật lý qua mô phỏng tương tác</p>
+                <div style="font-size: 10px; opacity: 0.5; margin-top: 5px;">v2.2 [Deep Fix Applied]</div>
             </div>
         </header>
 
@@ -129,9 +139,10 @@
     <button class="fullscreen-close-btn" id="fullscreenCloseBtn" title="Thoát (ESC)">✕</button>
     <div class="fullscreen-hint">Nhấn <strong>ESC</strong> để thoát toàn màn hình</div>
 
-    <!-- Scripts -->
-    <script src="config.js"></script>
-    <script src="sketch-wrapper.js"></script>
-    <script src="app.js"></script>
+    <!-- Scripts with Cache Busting -->
+    <script src="config.js?v=2.2"></script>
+    <script src="logic.js?v=2.2"></script>
+    <script src="sketch-wrapper.js?v=2.2"></script>
+    <script src="app.js?v=2.2"></script>
 </body>
 </html>

@@ -7,8 +7,12 @@ window.addEventListener('unhandledrejection', event => {
 
 // Main Application Logic
 class PhysicsSimulationApp {
+    // Variable to store generated code
+    static generatedCode = null;
+
     constructor() {
         this.currentExperiment = null;
+        this.scriptingAgent = new ScriptingAgent();
         this.messageIndex = 0;
         this.thinkingMessages = [
             'Đang phân tích mô tả...',
@@ -84,26 +88,45 @@ class PhysicsSimulationApp {
         await this.simulateAgentThinking();
 
         // Find matching experiment
-        this.currentExperiment = findExperimentByKeywords(input);
+        try {
+            this.currentExperiment = findExperimentByKeywords(input);
+            console.log('📊 [Match Logic] Kết quả sau cùng:', this.currentExperiment);
+        } catch (error) {
+            console.error('❌ [Critical Error] Lỗi khi chạy findExperimentByKeywords:', error);
+            this.currentExperiment = null;
+        }
+
+        const matchResult = document.getElementById('matchResult');
+        const matchedTopic = document.getElementById('matchedTopic');
+        const matchBadge = matchResult.querySelector('.match-badge');
 
         if (this.currentExperiment) {
-            // Show match result
-            document.getElementById('matchResult').style.display = 'block';
-            document.getElementById('matchedTopic').textContent = 
-                `✅ Tìm thấy: "${this.currentExperiment.title}" (${this.currentExperiment.description})`;
+            // Found: Show badge and success message
+            matchResult.style.display = 'block';
+            matchBadge.style.display = 'inline-block';
+            matchBadge.style.background = 'linear-gradient(135deg, #f6d365 0%, #fda085 100%)';
+            matchBadge.textContent = '✨ Tìm thấy thí nghiệm!';
+            
+            matchedTopic.innerHTML = 
+                `✅ <strong>"${this.currentExperiment.title}"</strong><br/>${this.currentExperiment.description}`;
             
             // Load prompt into editor
             document.getElementById('promptEditor').value = this.currentExperiment.fullPrompt;
 
-            // Show prompt section after 1 second
             setTimeout(() => {
                 document.getElementById('promptSection').style.display = 'block';
             }, 1000);
         } else {
-            document.getElementById('matchResult').style.display = 'block';
-            document.getElementById('matchedTopic').innerHTML = 
-                '❌ Không tìm thấy thí nghiệm phù hợp. Vui lòng thử mô tả khác hoặc để nguyên prompt.';
-            document.getElementById('promptEditor').value = 'Nhập prompt tùy chỉnh tại đây...';
+            // Not Found: Hide badge and show error message
+            matchResult.style.display = 'block';
+            matchBadge.style.display = 'none'; // Ẩn badge vàng đi vì không tìm thấy
+            
+            matchedTopic.innerHTML = 
+                `<span style="color: #e74c3c;">❌ Không tìm thấy thí nghiệm phù hợp cho: "<em>${input}</em>"</span><br/>
+                 <small>Mẹo: Thử từ khóa ngắn như "nam cham", "nhiet do", "ma sat"...</small>`;
+            
+            // Allow custom prompt anyway
+            document.getElementById('promptEditor').value = input + '\n\n[Hãy nhập mô tả chi tiết thí nghiệm tại đây]';
             
             setTimeout(() => {
                 document.getElementById('promptSection').style.display = 'block';
@@ -139,6 +162,11 @@ class PhysicsSimulationApp {
             return;
         }
 
+        // If no experiment was found earlier, try to find one from the new prompt
+        if (!this.currentExperiment) {
+            this.currentExperiment = findExperimentByKeywords(prompt);
+        }
+
         // Hide sections
         document.getElementById('promptSection').style.display = 'none';
         document.getElementById('simulationSection').style.display = 'none';
@@ -148,8 +176,21 @@ class PhysicsSimulationApp {
         document.getElementById('simulatorThinking').style.display = 'flex';
         const simulatorMsg = document.getElementById('simulatorMessage');
 
-        // Simulate simulator thinking
-        for (let i = 0; i < this.simulatorMessages.length; i++) {
+        // Generate code using Scripting Agent
+        console.log('📝 Starting code generation with Scripting Agent...');
+        await this.delay(500);
+        simulatorMsg.textContent = 'Đang sinh code mô phỏng...';
+        
+        try {
+            const generatedCode = await this.scriptingAgent.generateCode(prompt);
+            PhysicsSimulationApp.generatedCode = generatedCode;
+            console.log('✅ Code generated successfully');
+        } catch (error) {
+            console.error('❌ Error generating code:', error);
+        }
+
+        // Simulate remaining simulator thinking
+        for (let i = 1; i < this.simulatorMessages.length; i++) {
             await this.delay(800);
             simulatorMsg.textContent = this.simulatorMessages[i];
         }
@@ -160,26 +201,34 @@ class PhysicsSimulationApp {
     }
 
     async runSimulation() {
-        if (!this.currentExperiment) {
-            alert('Vui lòng chọn một thí nghiệm trước!');
-            return;
-        }
-
         // Enter fullscreen mode
         this.enterFullscreen();
 
         // Show simulation section
         document.getElementById('simulationSection').style.display = 'block';
 
-        // Get the correct sketch file
-        const sketchFile = this.currentExperiment.file;
+        let experimentTitle = 'Mô phỏng Tùy chỉnh';
+        let experimentFile = 'generated';
+
+        if (this.currentExperiment) {
+            experimentTitle = this.currentExperiment.title;
+            experimentFile = this.currentExperiment.file;
+        }
         
         // Update simulation info
-        document.getElementById('simulationInfo').textContent = 
-            `🎯 Đang chạy: ${this.currentExperiment.title} (${sketchFile})`;
+        document.getElementById('simulationInfo').innerHTML = 
+            `<strong>🎯 Đang chạy:</strong> ${experimentTitle} <br/><em>Status: Chạy mô phỏng...</em>`;
 
-        // Dynamically load and run the sketch
-        await this.loadAndRunSketch(sketchFile);
+        // If we have generated code, use it. Otherwise, load from file
+        if (PhysicsSimulationApp.generatedCode) {
+            console.log('🚀 Loading generated code...');
+            await this.loadAndRunGeneratedCode(PhysicsSimulationApp.generatedCode);
+        } else if (this.currentExperiment) {
+            console.log('📂 Loading sketch from file:', experimentFile);
+            await this.loadAndRunSketch(experimentFile);
+        } else {
+            alert('Không có mô phỏng để chạy. Vui lòng thử lại.');
+        }
     }
 
     enterFullscreen() {
@@ -190,6 +239,103 @@ class PhysicsSimulationApp {
     exitFullscreen() {
         console.log('📺 Exiting fullscreen mode...');
         document.body.classList.remove('fullscreen-mode');
+    }
+
+    async loadAndRunGeneratedCode(code) {
+        const canvasContainer = document.querySelector('.canvas-container');
+
+        // Get container dimensions with delay to ensure layout is calculated
+        await this.delay(100);
+
+        let containerWidth = 600;
+        let containerHeight = 500;
+
+        if (canvasContainer) {
+            containerWidth = canvasContainer.offsetWidth - 20;
+            containerHeight = canvasContainer.offsetHeight - 20;
+        }
+
+        // Ensure minimum size
+        containerWidth = Math.max(containerWidth, 400);
+        containerHeight = Math.max(containerHeight, 300);
+
+        console.log(`🎬 Running generated code with size ${containerWidth}x${containerHeight}`);
+
+        // Remove old p5 instance if exists
+        if (window.p5Sketch) {
+            try {
+                console.log('🗑️ Removing old p5 instance...');
+                window.p5Sketch.remove();
+                window.p5Sketch = null;
+            } catch (e) {
+                console.log('No previous p5 instance to remove');
+            }
+        }
+
+        // Remove old sketch script tags
+        document.querySelectorAll('script[data-generated-code="true"]').forEach(script => {
+            console.log('🗑️ Removing old generated code script...');
+            script.remove();
+        });
+
+        // Clean up global sketch functions from previous load
+        ['setup', 'draw', 'mousePressed', 'mouseMoved', 'mouseDragged', 'mouseReleased', 'keyPressed', 'keyTyped', 'keyReleased'].forEach(fn => {
+            if (window[fn]) {
+                try {
+                    delete window[fn];
+                } catch (e) {
+                    window[fn] = undefined;
+                }
+            }
+        });
+
+        // Store sketch dimensions globally for sketch to access
+        window.sketchWidth = containerWidth;
+        window.sketchHeight = containerHeight;
+
+        // Create script element with generated code
+        const script = document.createElement('script');
+        script.dataset.generatedCode = 'true';
+        script.textContent = code;
+        
+        document.body.appendChild(script);
+
+        // After script loads, create p5 instance
+        console.log('Initializing p5 instance from generated code...');
+        setTimeout(() => {
+            try {
+                // Remove old p5 instance if exists
+                if (window.p5Sketch) {
+                    window.p5Sketch.remove();
+                }
+                
+                // Start new p5 instance which will auto-detect setup/draw from global scope
+                console.log('🚀 Creating new p5() instance...');
+                window.p5Sketch = new p5();
+                console.log('✨ p5 instance created successfully!');
+                
+                // Move canvas into container (p5 default appends to body)
+                const canvas = document.querySelector('canvas');
+                const container = document.getElementById('p5-container');
+                console.log('🎨 Moving canvas to container...', {canvas, container});
+                
+                if (canvas && container) {
+                    // Clear container and append canvas
+                    container.innerHTML = '';
+                    container.appendChild(canvas);
+                    
+                    // Make canvas fit container
+                    canvas.style.display = 'block';
+                    canvas.style.width = '100%';
+                    canvas.style.height = '100%';
+                    console.log('✅ Canvas moved and styled successfully!');
+                } else {
+                    console.warn('⚠️ Canvas or container not found', {canvas, container});
+                }
+            } catch (e) {
+                console.error('❌ Error initializing p5 instance:', e);
+            }
+        }, 100);
     }
 
     async loadAndRunSketch(sketchFile) {
@@ -301,9 +447,8 @@ class PhysicsSimulationApp {
 
 // Initialize app when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
+    console.log('🚀 [System] Khởi tạo PhysicsSimulationApp - Version: 2.1 (Deep Fix)');
     const app = new PhysicsSimulationApp();
-    
-    // Make app available globally for debugging
     window.physicsApp = app;
 });
 
